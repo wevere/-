@@ -1,0 +1,94 @@
+<UserControl x:Class="Nastiks.Views.Pages.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleTextStyle}" Text="Отчеты" />
+            <TextBlock Margin="0,6,0,0"
+                       Foreground="{StaticResource MutedTextBrush}"
+                       Text="Формируйте оперативные и аналитические отчеты по заявкам, экспортируйте их и печатайте прямо из приложения." />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Margin="0,16,0,0"
+                Style="{StaticResource CardBorderStyle}">
+            <WrapPanel>
+                <ComboBox Width="340" ItemsSource="{Binding ReportKinds}" SelectedItem="{Binding SelectedReportKind}" />
+                <DatePicker SelectedDate="{Binding StartDate}" />
+                <DatePicker SelectedDate="{Binding EndDate}" />
+                <Button Command="{Binding GenerateCommand}" Content="Сформировать" />
+                <Button Command="{Binding PrintCommand}" Content="Печать" />
+                <Button Command="{Binding ExportPdfCommand}" Content="Экспорт PDF" />
+                <Button Command="{Binding ExportCsvCommand}" Content="Экспорт CSV" />
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2"
+                Margin="0,12,0,0"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="14">
+            <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding SummaryText}" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Grid.Row="3"
+                Margin="0,12,0,0"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Style="{StaticResource SectionTitleTextStyle}" FontSize="22" Text="Предпросмотр отчета" />
+                    <TextBlock Margin="0,8,0,0"
+                               Foreground="{StaticResource MutedTextBrush}"
+                               Text="Ниже отображается структура будущего документа перед печатью или экспортом." />
+                </StackPanel>
+
+                <Grid Margin="0,18,0,0">
+                    <ListView x:Name="ReportsPreviewList" ItemsSource="{Binding PreviewLines}">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="1150" Header="Содержимое отчета" DisplayMemberBinding="{Binding}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <Border Style="{StaticResource EmptyStateOverlayStyle}"
+                            MaxWidth="360"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding ElementName=ReportsPreviewList, Path=HasItems, Converter={StaticResource InverseBooleanConverter}}"
+                            IsHitTestVisible="False">
+                        <StackPanel>
+                            <Border Width="54"
+                                    Height="54"
+                                    HorizontalAlignment="Left"
+                                    Background="{StaticResource AccentSoftBrush}"
+                                    CornerRadius="16">
+                                <TextBlock HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="RP" />
+                            </Border>
+                            <TextBlock Margin="0,14,0,0"
+                                       Style="{StaticResource SectionTitleTextStyle}"
+                                       FontSize="20"
+                                       Text="Предпросмотр еще не сформирован" />
+                            <TextBlock Margin="0,8,0,0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Text="Выберите тип отчета и период, затем сформируйте документ для печати или экспорта."
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

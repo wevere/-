@@ -1,0 +1,147 @@
+<UserControl x:Class="Nastiks.Views.Pages.RequestsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleTextStyle}" Text="Заявки" />
+            <TextBlock Margin="0,6,0,0"
+                       Foreground="{StaticResource MutedTextBrush}"
+                       Text="Главное рабочее окно для диспетчера и исполнителей: поиск, фильтрация, группировка и быстрая навигация по карточкам заявок." />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Margin="0,16,0,0"
+                Style="{StaticResource CardBorderStyle}">
+            <WrapPanel>
+                <TextBox Width="240" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <ComboBox Width="140" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}" />
+                <ComboBox Width="160" ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}" />
+                <ComboBox Width="170" ItemsSource="{Binding AssigneeFilters}" SelectedItem="{Binding SelectedAssigneeFilter}" />
+                <ComboBox Width="150" ItemsSource="{Binding GroupByOptions}" SelectedItem="{Binding SelectedGroupBy}" />
+                <Button Command="{Binding RefreshCommand}" Content="Обновить" />
+                <Button Command="{Binding NewCommand}" Content="Новая заявка" />
+                <Button Command="{Binding OpenSelectedCommand}" Content="Открыть карточку" />
+                <Button Command="{Binding ArchiveCommand}" Background="{StaticResource DangerBrush}" BorderBrush="{StaticResource DangerBrush}" Content="В архив" />
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2"
+                Margin="0,12,0,0"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="14">
+            <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding SummaryText}" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Grid.Row="3"
+                Margin="0,12,0,0"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="12">
+            <Grid>
+                <ListView x:Name="RequestsList"
+                          ItemsSource="{Binding ItemsView}"
+                          SelectedItem="{Binding SelectedItem}"
+                          GridViewColumnHeader.Click="OnGridViewColumnHeaderClicked">
+                    <ListView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Border Margin="4,12,4,6"
+                                            Padding="10,8"
+                                            CornerRadius="12"
+                                            Background="{StaticResource AccentSoftBrush}">
+                                        <TextBlock FontWeight="Bold"
+                                                   Foreground="{StaticResource HeadingBrush}"
+                                                   Text="{Binding Name}" />
+                                    </Border>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource InteractiveListViewItemStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                    <Setter Property="Background" Value="#FFFBE0E0" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Отклонена">
+                                    <Setter Property="Background" Value="#FFFBE0E0" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="В работе">
+                                    <Setter Property="Background" Value="#FFFFF4D8" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Принята">
+                                    <Setter Property="Background" Value="#FFFFF4D8" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Ожидает">
+                                    <Setter Property="Background" Value="#FFFFF4D8" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Выполнена">
+                                    <Setter Property="Background" Value="#FFE4F6EC" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="74" Header="Фото">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Width="52" Height="38" CornerRadius="10" Background="{StaticResource SurfaceAltBrush}">
+                                            <Image Width="52" Height="38" Stretch="UniformToFill" Source="{Binding ImagePath, Converter={StaticResource ImagePathToBitmapConverter}}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="120" Header="Номер" DisplayMemberBinding="{Binding RequestNumber}" />
+                            <GridViewColumn Width="180" Header="Потребитель" DisplayMemberBinding="{Binding ConsumerName}" />
+                            <GridViewColumn Width="170" Header="Объект" DisplayMemberBinding="{Binding EnergyObjectName}" />
+                            <GridViewColumn Width="130" Header="Тип" DisplayMemberBinding="{Binding RequestType}" />
+                            <GridViewColumn Width="220" Header="Заголовок" DisplayMemberBinding="{Binding Title}" />
+                            <GridViewColumn Width="110" Header="Статус" DisplayMemberBinding="{Binding Status}" />
+                            <GridViewColumn Width="100" Header="Приоритет" DisplayMemberBinding="{Binding Priority}" />
+                            <GridViewColumn Width="130" Header="Исполнитель" DisplayMemberBinding="{Binding AssignedToName}" />
+                            <GridViewColumn Width="100" Header="План" DisplayMemberBinding="{Binding PlannedDate, StringFormat=dd.MM.yyyy}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <Border Style="{StaticResource EmptyStateOverlayStyle}"
+                        MaxWidth="360"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding ElementName=RequestsList, Path=HasItems, Converter={StaticResource InverseBooleanConverter}}"
+                        IsHitTestVisible="False">
+                    <StackPanel>
+                        <Border Width="54"
+                                Height="54"
+                                HorizontalAlignment="Left"
+                                Background="{StaticResource AccentSoftBrush}"
+                                CornerRadius="16">
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       Text="RQ" />
+                        </Border>
+                        <TextBlock Margin="0,14,0,0"
+                                   Style="{StaticResource SectionTitleTextStyle}"
+                                   FontSize="20"
+                                   Text="Заявок пока нет" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   Text="Создайте первую заявку или ослабьте фильтры, чтобы увидеть активные обращения в реестре."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

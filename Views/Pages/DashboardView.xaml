@@ -1,0 +1,407 @@
+<UserControl x:Class="Nastiks.Views.Pages.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Padding="24"
+                    Background="{StaticResource HeroBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource HeroTitleTextStyle}"
+                                   Foreground="White"
+                                   Text="Панель мониторинга" />
+                        <TextBlock Margin="0,8,0,0"
+                                   FontSize="15"
+                                   Foreground="#FFF6F7FB"
+                                   Text="{Binding DashboardSubtitle}"
+                                   TextWrapping="Wrap" />
+                        <Border Margin="0,18,0,0"
+                                Padding="14"
+                                CornerRadius="16"
+                                Background="#1FFFFFFF">
+                            <TextBlock Foreground="White"
+                                       FontSize="14"
+                                       Text="{Binding StatusHighlightText}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <Border Padding="12,10"
+                                Margin="0,0,0,10"
+                                CornerRadius="14"
+                                Background="#1AFFFFFF">
+                            <StackPanel>
+                                <TextBlock Foreground="#FFF7FAFC" Text="Активных заявок" />
+                                <TextBlock FontSize="30"
+                                           FontWeight="Bold"
+                                           Foreground="White"
+                                           Text="{Binding TotalRequests}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock HorizontalAlignment="Right"
+                                   Foreground="#FFDCEAF2"
+                                   Text="{Binding CompletedRequests, StringFormat=Выполнено: {0}}" />
+                        <TextBlock HorizontalAlignment="Right"
+                                   Foreground="#FFDCEAF2"
+                                   Text="{Binding OverdueRequests, StringFormat=Просрочено: {0}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <UniformGrid Margin="0,18,0,0" Columns="5">
+                <Border Margin="0,0,10,0"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource MetricCaptionTextStyle}" Text="Всего заявок" />
+                        <TextBlock Style="{StaticResource MetricValueTextStyle}" Text="{Binding TotalRequests}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,10,0"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource MetricCaptionTextStyle}" Text="Новые" />
+                        <TextBlock Style="{StaticResource MetricValueTextStyle}"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   Text="{Binding NewRequests}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,10,0"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource MetricCaptionTextStyle}" Text="В работе" />
+                        <TextBlock Style="{StaticResource MetricValueTextStyle}"
+                                   Foreground="{StaticResource WarningBrush}"
+                                   Text="{Binding InProgressRequests}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,10,0"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource MetricCaptionTextStyle}" Text="Выполнено" />
+                        <TextBlock Style="{StaticResource MetricValueTextStyle}"
+                                   Foreground="{StaticResource SuccessBrush}"
+                                   Text="{Binding CompletedRequests}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource MetricCaptionTextStyle}" Text="Просрочено" />
+                        <TextBlock Style="{StaticResource MetricValueTextStyle}"
+                                   Foreground="{StaticResource DangerBrush}"
+                                   Text="{Binding OverdueRequests}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Margin="0,0,10,0"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}" Text="Структура заявок по статусам" />
+                            <TextBlock Margin="0,6,0,0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Text="Круговая диаграмма показывает текущее распределение активных и завершенных обращений."
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="240" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Width="220" Height="220">
+                                <Ellipse Stroke="#FFE7EDF3" StrokeThickness="36" />
+                                <ItemsControl ItemsSource="{Binding StatusSlices}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Grid />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Path Data="{Binding Geometry}" Fill="{Binding Fill}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock HorizontalAlignment="Center"
+                                               FontSize="34"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource HeadingBrush}"
+                                               Text="{Binding StatusRingCenterText}" />
+                                    <TextBlock HorizontalAlignment="Center"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Text="заявок" />
+                                </StackPanel>
+                            </Grid>
+
+                            <ItemsControl Grid.Column="1" Margin="14,0,0,0" ItemsSource="{Binding StatusSlices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,10"
+                                                Padding="12"
+                                                CornerRadius="14"
+                                                Background="{StaticResource SurfaceAltBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Ellipse Width="12" Height="12" Fill="{Binding Fill}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                    <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                                                    <TextBlock Foreground="{StaticResource MutedTextBrush}"
+                                                               Text="{Binding Value, StringFormat=Количество: {0}}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2"
+                                                           VerticalAlignment="Center"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource HeadingBrush}"
+                                                           Text="{Binding PercentageText}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}" Text="Заявки по типам" />
+                            <TextBlock Margin="0,6,0,0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Text="Столбчатая диаграмма помогает быстро увидеть, какие категории обращений формируют нагрузку."
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,18,0,0">
+                            <Rectangle Height="1"
+                                       Margin="0,0,0,30"
+                                       VerticalAlignment="Bottom"
+                                       Fill="#FFE5EAF1" />
+                            <ItemsControl ItemsSource="{Binding TypeBars}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="8,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="180" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <Grid>
+                                                <Border Width="58"
+                                                        Height="{Binding BarHeight}"
+                                                        VerticalAlignment="Bottom"
+                                                        HorizontalAlignment="Center"
+                                                        CornerRadius="18,18,8,8"
+                                                        Background="{Binding Fill}" />
+                                                <TextBlock Margin="0,0,0,8"
+                                                           VerticalAlignment="Top"
+                                                           HorizontalAlignment="Center"
+                                                           FontWeight="Bold"
+                                                           Foreground="{StaticResource HeadingBrush}"
+                                                           Text="{Binding Value}" />
+                                            </Grid>
+
+                                            <TextBlock Grid.Row="1"
+                                                       Margin="0,10,0,0"
+                                                       TextAlignment="Center"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding Label}"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Grid.Row="2"
+                                                       Margin="0,4,0,0"
+                                                       TextAlignment="Center"
+                                                       Foreground="{StaticResource MutedTextBrush}"
+                                                       Text="{Binding PercentageText}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.95*" />
+                    <ColumnDefinition Width="1.35*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Margin="0,0,10,0"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}" Text="Распределение по приоритетам" />
+                            <TextBlock Margin="0,6,0,0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Text="Дополнительная круговая диаграмма позволяет отделить срочные обращения от фоновых."
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Margin="0,18,0,0">
+                            <Grid Width="220" Height="220" HorizontalAlignment="Center">
+                                <Ellipse Stroke="#FFE7EDF3" StrokeThickness="28" />
+                                <ItemsControl ItemsSource="{Binding PrioritySlices}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Grid />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Path Data="{Binding Geometry}" Fill="{Binding Fill}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock HorizontalAlignment="Center"
+                                               FontSize="32"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource HeadingBrush}"
+                                               Text="{Binding PriorityRingCenterText}" />
+                                    <TextBlock HorizontalAlignment="Center"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Text="выполнено" />
+                                </StackPanel>
+                            </Grid>
+
+                            <ItemsControl Margin="0,18,0,0" ItemsSource="{Binding PrioritySlices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,10">
+                                            <Border Width="10" Height="10" Margin="0,4,10,0" CornerRadius="5" Background="{Binding Fill}" />
+                                            <TextBlock DockPanel.Dock="Right"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource HeadingBrush}"
+                                                       Text="{Binding PercentageText}" />
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Style="{StaticResource CardBorderStyle}"
+                        Padding="20">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top">
+                            <DockPanel LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Style="{StaticResource SectionTitleTextStyle}" Text="Последние заявки" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Text="Оперативная лента свежих обращений с ключевыми полями для диспетчера и исполнителей."
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button DockPanel.Dock="Right"
+                                        Width="120"
+                                        Command="{Binding RefreshCommand}"
+                                        Content="Обновить" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <Grid Margin="0,18,0,0">
+                            <ListView x:Name="RecentRequestsList" ItemsSource="{Binding RecentRequests}">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Width="116" Header="Номер" DisplayMemberBinding="{Binding RequestNumber}" />
+                                        <GridViewColumn Width="170" Header="Потребитель" DisplayMemberBinding="{Binding ConsumerName}" />
+                                        <GridViewColumn Width="160" Header="Объект" DisplayMemberBinding="{Binding EnergyObjectName}" />
+                                        <GridViewColumn Width="180" Header="Заголовок" DisplayMemberBinding="{Binding Title}" />
+                                        <GridViewColumn Width="110" Header="Статус" DisplayMemberBinding="{Binding Status}" />
+                                        <GridViewColumn Width="126" Header="Исполнитель" DisplayMemberBinding="{Binding AssignedToName}" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+
+                            <Border Style="{StaticResource EmptyStateOverlayStyle}"
+                                    MaxWidth="340"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding ElementName=RecentRequestsList, Path=HasItems, Converter={StaticResource InverseBooleanConverter}}"
+                                    IsHitTestVisible="False">
+                                <StackPanel>
+                                    <Border Width="54"
+                                            Height="54"
+                                            HorizontalAlignment="Left"
+                                            Background="{StaticResource AccentSoftBrush}"
+                                            CornerRadius="16">
+                                        <TextBlock HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="16"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   Text="DB" />
+                                    </Border>
+                                    <TextBlock Margin="0,14,0,0"
+                                               Style="{StaticResource SectionTitleTextStyle}"
+                                               FontSize="20"
+                                               Text="Лента пока пустая" />
+                                    <TextBlock Margin="0,8,0,0"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Text="После создания заявок здесь появятся последние обращения для быстрого контроля смены."
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

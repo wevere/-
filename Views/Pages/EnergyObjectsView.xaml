@@ -1,0 +1,176 @@
+<UserControl x:Class="Nastiks.Views.Pages.EnergyObjectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleTextStyle}" Text="Объекты электроснабжения" />
+            <TextBlock Margin="0,6,0,0"
+                       Foreground="{StaticResource MutedTextBrush}"
+                       Text="Реестр подключенных объектов с фильтрацией по типу, категории надежности и привязкой к потребителю." />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Margin="0,16,0,0"
+                Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <WrapPanel>
+                    <TextBox Width="230" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <ComboBox Width="170" ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}" />
+                    <ComboBox Width="130" ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategoryFilter}" />
+                    <ComboBox Width="150" ItemsSource="{Binding ActivityFilters}" SelectedItem="{Binding SelectedActivityFilter}" />
+                    <ComboBox Width="150" ItemsSource="{Binding GroupByOptions}" SelectedItem="{Binding SelectedGroupBy}" />
+                    <Button Command="{Binding RefreshCommand}" Content="Обновить" />
+                    <Button Command="{Binding NewCommand}" Content="Новый" />
+                    <Button Command="{Binding SaveCommand}" Content="Сохранить" />
+                    <Button Command="{Binding ToggleActiveCommand}" Content="Активность" />
+                </WrapPanel>
+
+                <Border Margin="4,10,4,0"
+                        Padding="12"
+                        CornerRadius="14"
+                        Background="{StaticResource SurfaceAltBrush}">
+                    <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding SummaryText}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardBorderStyle}" Padding="12">
+                <Grid>
+                    <ListView x:Name="EnergyObjectsList"
+                              ItemsSource="{Binding ItemsView}"
+                              SelectedItem="{Binding SelectedItem}"
+                              GridViewColumnHeader.Click="OnGridViewColumnHeaderClicked">
+                        <ListView.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="4,12,4,6"
+                                                Padding="10,8"
+                                                CornerRadius="12"
+                                                Background="{StaticResource AccentSoftBrush}">
+                                            <TextBlock FontWeight="Bold"
+                                                       Foreground="{StaticResource HeadingBrush}"
+                                                       Text="{Binding Name}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListView.GroupStyle>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource InteractiveListViewItemStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                        <Setter Property="Background" Value="#FFFBE6E6" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Category}" Value="I">
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="74" Header="Фото">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Width="52" Height="38" CornerRadius="10" Background="{StaticResource SurfaceAltBrush}">
+                                                <Image Width="52" Height="38" Stretch="UniformToFill" Source="{Binding ImagePath, Converter={StaticResource ImagePathToBitmapConverter}}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="190" Header="Объект" DisplayMemberBinding="{Binding ObjectName}" />
+                                <GridViewColumn Width="180" Header="Потребитель" DisplayMemberBinding="{Binding ConsumerName}" />
+                                <GridViewColumn Width="136" Header="Тип" DisplayMemberBinding="{Binding ObjectType}" />
+                                <GridViewColumn Width="92" Header="Мощность" DisplayMemberBinding="{Binding PowerCapacity}" />
+                                <GridViewColumn Width="88" Header="Категория" DisplayMemberBinding="{Binding Category}" />
+                                <GridViewColumn Width="108" Header="Статус" DisplayMemberBinding="{Binding ActiveState}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <Border Style="{StaticResource EmptyStateOverlayStyle}"
+                            MaxWidth="360"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding ElementName=EnergyObjectsList, Path=HasItems, Converter={StaticResource InverseBooleanConverter}}"
+                            IsHitTestVisible="False">
+                        <StackPanel>
+                            <Border Width="54"
+                                    Height="54"
+                                    HorizontalAlignment="Left"
+                                    Background="{StaticResource AccentSoftBrush}"
+                                    CornerRadius="16">
+                                <TextBlock HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="EO" />
+                            </Border>
+                            <TextBlock Margin="0,14,0,0"
+                                       Style="{StaticResource SectionTitleTextStyle}"
+                                       FontSize="20"
+                                       Text="Объекты не найдены" />
+                            <TextBlock Margin="0,8,0,0"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Text="Создайте объект электроснабжения или снимите часть ограничений в текущем наборе фильтров."
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Margin="12,0,0,0" Style="{StaticResource CardBorderStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}" FontSize="20" Text="Карточка объекта" />
+                        <TextBlock Margin="0,6,0,0"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   Text="Все ключевые параметры объекта, категория надежности и изображение собраны в одном редакторе." />
+                        <TextBlock Margin="4,14,4,2" Text="Потребитель" />
+                        <ComboBox DisplayMemberPath="FullNameOrCompany" ItemsSource="{Binding Consumers}" SelectedValuePath="Id" SelectedValue="{Binding EditItem.ConsumerId}" />
+                        <TextBlock Margin="4,8,4,2" Text="Название объекта" />
+                        <TextBox Text="{Binding EditItem.ObjectName, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Margin="4,8,4,2" Text="Тип объекта" />
+                        <ComboBox ItemsSource="{Binding ObjectTypes}" SelectedItem="{Binding EditItem.ObjectType}" />
+                        <TextBlock Margin="4,8,4,2" Text="Категория надежности" />
+                        <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding EditItem.Category}" />
+                        <TextBlock Margin="4,8,4,2" Text="Мощность, кВт" />
+                        <TextBox Text="{Binding EditItem.PowerCapacity, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Margin="4,8,4,2" Text="Адрес" />
+                        <TextBox Height="70" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding EditItem.Address, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Margin="4,8,4,2" Text="Примечание" />
+                        <TextBox Height="70" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding EditItem.Notes, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox IsChecked="{Binding EditItem.IsActive}" Content="Активен" />
+                        <Button Command="{Binding BrowseImageCommand}" Content="Выбрать изображение" />
+                        <Border Margin="4,10,4,0"
+                                Padding="10"
+                                CornerRadius="16"
+                                Background="{StaticResource SurfaceAltBrush}">
+                            <StackPanel>
+                                <Image Width="220" Height="140" Stretch="Uniform" Source="{Binding EditItem.ImagePath, Converter={StaticResource ImagePathToBitmapConverter}}" />
+                                <TextBlock Margin="0,10,0,0"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           Text="{Binding EditItem.ImagePath}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
